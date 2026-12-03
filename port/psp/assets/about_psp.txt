@@ -1,0 +1,13 @@
+GoNavi is the PSP Go sibling of my Nintendo 3DS navigation project. It started with an idea I had: why not use unconventional devices as a GPS?
+
+The 3DS project is based on a GitHub project called 3DS Maps by Oldhimaster1. Credit where credit is due, it's a nice project that lets you explore the globe using a 3DS. But it didn't quite match the vision I had. What if you could actually travel around places while the console guided you?
+
+I was inspired by old Japanese car navigation systems from the 1990s and 2000s. I wanted to preserve some of their character as a keepsake, rather than recreate any one unit's software.
+
+The PSP Go has no GPS of its own, so your phone shares its position over Wi-Fi, the same way the 3DS version does it.
+
+I'd like to thank @zaku_mods for helping me upload videos and content.
+
+If you have questions, suggestions, or criticism, you can reach me on Instagram at @taiko_retros.
+
+This project was developed using Claude Code. It is vibe-coded, but the code has been reviewed, and the PSP version has been tested in the PPSSPP emulator.

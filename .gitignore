@@ -1,0 +1,12 @@
+# Build output
+*.o
+*.elf
+*.prx
+*.SFO
+EBOOT.PBP
+port/psp/dist/
+port/psp/assets/about.txt
+port/psp/.build_mode
+GoNavi-*.zip
+*.log
+*.lkd

@@ -1,0 +1,6 @@
+font.ttf and font_bold.ttf are Roboto Condensed (Regular and Bold) by Google,
+licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+The copies here came with PPSSPP, which ships them under the same licence.
+They are embedded in EBOOT.PBP by the Makefile (psp-objcopy).
