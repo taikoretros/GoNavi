@@ -18,7 +18,9 @@ Controls and phone setup are in [README_PSP.txt](port/psp/README_PSP.txt), which
 
 ## Connect your phone
 
-Put the PSP and the phone on the same Wi-Fi (in a car, the phone's hotspot set to 2.4 GHz). Then open Menu > Phone GPS link and either scan the QR code with the phone's browser, or run GPS2IP (iPhone) or gpsdRelay (Android).
+Put the PSP and the phone on the same Wi-Fi: in a car, the phone's hotspot on 2.4 GHz with WPA2, not WPA3 (on an iPhone, turn on Maximize Compatibility). Then open Menu > Phone GPS link and either scan the QR code with the phone's browser, or run GPS2IP (iPhone) or gpsdRelay (Android). The QR link carries a pairing code, so other devices on the network can't send positions.
+
+If the PSP can't join the Wi-Fi, Phone GPS link says why and tries again; TRIANGLE there opens the PSP's own network screen.
 
 ## Build
 
@@ -33,5 +35,7 @@ make -C port/psp release    # GoNavi-<version>.zip
 MIT licence, see [LICENSE](LICENSE). Libraries, font and voices: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 Map data © OpenStreetMap contributors (ODbL). Routes by OSRM, search by Nominatim.
+
+Maps, search and speed camera downloads use HTTPS with certificate checks. Routes use plain HTTP, because the OSRM server only accepts TLS 1.3, which the PSP's TLS library can't do, so a route's start and end are visible on the network.
 
 GPS speed is an estimate and road alerts can be wrong or missing. Follow the road signs and don't use the app while driving. Not connected to Sony, Nintendo or any car navigation maker.

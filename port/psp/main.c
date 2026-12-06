@@ -6,7 +6,6 @@
  * HTTPS (network.c), routing (nav.c, route.c), spoken guidance (nav_guidance.c,
  * voice.c), the phone GPS link (gps.c, gps_nmea.c, gps_server.c), speed camera
  * alerts (alerts.c, alerts_ui.c), the speedometer and the retro navi panels.
- * See docs/PSP_PORT.md.
  *
  * Controls (map):
  *   analog / d-pad  pan            L / R     zoom out / in
@@ -506,7 +505,7 @@ static bool reverse_geocode(double lat, double lon, char *out, size_t n) {
 
 /* ---- EMU_TEST script ---------------------------------------------------- */
 /*
- * ms0:/3ds_google_maps/psp_test.txt, one command per line:
+ * <dev>/GoNavi/psp_test.txt (test builds only), one command per line:
  *   wait N | press BTN[+BTN] | hold BTN N | analog X Y N | shot NAME | type TEXT |
  *   sim on|off | goto LAT LON ZOOM | log TEXT | end
  * Buttons: UP DOWN LEFT RIGHT CROSS CIRCLE SQUARE TRIANGLE L R START SELECT.
@@ -568,6 +567,7 @@ static void script_step(void) {
             if (sscanf(arg, "%lf %lf %d", &la, &lo, &z) == 3) { g_lat = la; g_lon = lo; g_zoom = z; g_follow = false; }
             continue;
         }
+        if (!strcmp(cmd, "netdrop")) { psp_net_test_drop(); continue; }
         if (!strcmp(cmd, "log")) continue;
         if (!strcmp(cmd, "end")) break;
     }
@@ -1694,11 +1694,19 @@ static void draw_retro(void) {
 
 /* ---- phone GPS link ------------------------------------------------------- */
 
+static void draw_pair(void);
+
 static void update_pair(void) {
     if (pressed(PSP_CTRL_CIRCLE)) { g_screen = SCR_MAP; return; }
     if (pressed(PSP_CTRL_CROSS)) {
         if (psp_net_poll() != PSPNET_CONNECTED) psp_net_connect(g_wifi_profile);
         else gps_restart();
+    }
+    /* The PSP's own network screen: lets the owner pick the hotspot, and shows the
+     * firmware's own error text when it can't connect. */
+    if (pressed(PSP_CTRL_TRIANGLE)) {
+        psp_net_disconnect();
+        if (psp_net_dialog(draw_pair)) gps_restart();
     }
 }
 
@@ -1714,9 +1722,16 @@ static void draw_pair(void) {
     }
     float y = 40;
     if (!up) {
-        text(16, y, 15, C_WHITE, 0, "Wi-Fi is not connected. Turn the Wi-Fi switch on and press CROSS.");
-        text(16, y + 22, 14, C_DIM, 0, psp_net_status_text());
-        text(16, y + 44, 14, C_DIM, 0, "Use your phone's hotspot, so the phone and the PSP share a network.");
+        PspNetState ns = psp_net_poll();
+        text(16, y, 15, C_WHITE, 0, ns == PSPNET_CONNECTING ? "Connecting to Wi-Fi..." : "Wi-Fi is not connected.");
+        text(16, y + 22, 15, ns == PSPNET_FAILED ? GFX_RGBA(240, 120, 100, 255) : C_ACCENT, 0, psp_net_status_text());
+        char prof[96];
+        snprintf(prof, sizeof prof, "Uses saved connection %d (Settings > Wi-Fi connection number).", g_wifi_profile);
+        text(16, y + 50, 14, C_DIM, 0, prof);
+        text(16, y + 70, 14, C_DIM, 0, "CROSS tries again. TRIANGLE opens the PSP's own network screen,");
+        text(16, y + 88, 14, C_DIM, 0, "which shows the PSP's error message if it still can't connect.");
+        text(16, y + 116, 14, C_DIM, 0, "Use your phone's hotspot on 2.4 GHz with WPA2 (not WPA3),");
+        text(16, y + 134, 14, C_DIM, 0, "so the phone and the PSP share a network.");
     } else {
         float qs = 0;
         if (url[0] && g_qr_size > 0) {
@@ -1746,7 +1761,7 @@ static void draw_pair(void) {
     GpsStatus gs;
     gps_get_status(&gs);
     text(16, H - 44, 15, C_WHITE, 0, g_sim_on ? "Simulated drive" : gs.text);
-    draw_hints("CROSS connect / restart   CIRCLE back");
+    draw_hints("CROSS connect / restart   TRIANGLE choose network   CIRCLE back");
 }
 
 /* ---- about ---------------------------------------------------------------- */
@@ -1929,7 +1944,15 @@ int main(int argc, char **argv) {
             static bool was_up = false;
             bool up = psp_net_poll() == PSPNET_CONNECTED;
             is_connected();   /* network.c caches the Wi-Fi state here; tile downloads wait for it */
-            if (up && !was_up) tiles_retry_failed();
+            if (up && !was_up) {
+                tiles_retry_failed();
+                /* Wi-Fi came back after a drop: the phone link's sockets belonged to the
+                 * old connection, and the PSP may have a new address. Start it afresh. */
+                if (g_gps_started && g_gps_mode != GPSMODE_SIM) {
+                    log_write("[GPS] Wi-Fi back, restarting the phone link\n");
+                    gps_restart();
+                }
+            }
             was_up = up;
         }
         gps_update();

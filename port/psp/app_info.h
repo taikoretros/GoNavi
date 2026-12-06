@@ -8,7 +8,7 @@
 
 #define APP_NAME     "GoNavi"
 #define APP_TAGLINE  "Navigation for the PSP Go"
-#define APP_VERSION  "1.0.0"
+#define APP_VERSION  "1.0.1"
 
 /* Data folder at the root of the storage the EBOOT runs from (ef0: on a PSP Go,
  * ms0: on a Memory Stick). The shared code addresses it as sdmc:/3ds_google_maps;

@@ -1,6 +1,5 @@
 # GoNavi: GPS navigation for the PSP Go, built from the 3DS Navi
-# sources. Needs the PSP toolchain (pspdev) with psp-config on PATH. See
-# docs/PSP_PORT.md.
+# sources. Needs the PSP toolchain (pspdev) with psp-config on PATH.
 #
 #   make                 -> EBOOT.PBP (release)
 #   make EMU_TEST=1      -> EBOOT.PBP that runs <dev>/GoNavi/psp_test.txt
@@ -18,7 +17,7 @@ ROOT   = ../..
 CORE_SRC = gps_parse gps_source gps_sim speedo route nav_guidance logging app_settings \
            alerts qrcode network tilepack nav gps gps_nmea gps_server alerts_ui \
            voice voice_text beep speedo_render speedo_ui navi_retro
-PSP_SRC  = main gfx ctru_shim psp_net tiles platform_psp stb_image
+PSP_SRC  = main gfx ctru_shim psp_net tiles platform_psp stb_image entropy
 
 OBJS = $(addsuffix .o,$(PSP_SRC)) $(addsuffix .o,$(CORE_SRC)) font.o font_bold.o about.o
 
@@ -64,12 +63,12 @@ include $(PSPSDK)/lib/build.mak
 # they make is provided by compat/ and ctru_shim.c.
 alerts_ui.o voice.o: CFLAGS += -D__3DS__
 
-# EMU_TEST changes main.c and ctru_shim.c: rebuild them when the mode changes, so
+# EMU_TEST changes main.c, ctru_shim.c and psp_net.c: rebuild them when the mode changes, so
 # a release never keeps test objects (and the reverse).
 BUILD_MODE := $(if $(filter 1,$(EMU_TEST)),test,release)
 .build_mode: FORCE
 	@echo $(BUILD_MODE) | cmp -s - $@ || echo $(BUILD_MODE) > $@
-main.o ctru_shim.o: .build_mode
+main.o ctru_shim.o psp_net.o: .build_mode
 # build.mak doesn't track headers; these hold the name and the paths.
 main.o ctru_shim.o: app_info.h
 main.o: gfx.h
@@ -87,6 +86,8 @@ font.o: assets/font.ttf
 font_bold.o: assets/font_bold.ttf
 	cd assets && psp-objcopy -I binary -O elf32-littlemips -B mips:allegrex font_bold.ttf ../font_bold.o
 
+# The licences go with the binary (Apache-2.0 and LGPL ask for their texts). The
+# GoNavi licence file sits here in the development tree, at the top in the public one.
 package: EBOOT.PBP
 	rm -rf dist
 	mkdir -p dist/PSP/GAME/$(APP) dist/$(APP)/voice
@@ -94,6 +95,8 @@ package: EBOOT.PBP
 	cp $(ROOT)/data/voice/en.vpk $(ROOT)/data/voice/ja.vpk dist/$(APP)/voice/
 	cp $(ROOT)/data/alerts_pack.bin dist/$(APP)/alerts.bin
 	cp README_PSP.txt dist/README.txt
+	cp $(ROOT)/LICENSE dist/LICENSE.txt
+	cp $(firstword $(wildcard THIRD_PARTY_LICENSES.md) $(ROOT)/THIRD_PARTY_LICENSES.md) dist/THIRD_PARTY_LICENSES.txt
 
 release: package
 	rm -f $(APP)-$(VERSION).zip

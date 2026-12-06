@@ -1,4 +1,4 @@
-GoNavi 1.0.0 - GPS navigation for the PSP Go
+GoNavi 1.0.1 - GPS navigation for the PSP Go
 ============================================
 
 An OpenStreetMap street map, address search, turn-by-turn routes with spoken
@@ -33,17 +33,27 @@ Wi-Fi
 -----
 The app connects to saved network connection 1 when it starts. Make one in
 the PSP's Settings > Network Settings first, ideally your phone's hotspot so the
-phone and the PSP are on the same network. On a PSP Go, flight mode must be off;
-on other models, the Wi-Fi switch must be on. Settings in the app can pick
-another connection number, or open the system network dialog.
+phone and the PSP are on the same network. The PSP only joins 2.4 GHz networks
+with WPA2 (or WPA), not WPA3: on an iPhone turn on Maximize Compatibility, on
+Android pick 2.4 GHz and WPA2. On a PSP Go, flight mode must be off; on other
+models, the Wi-Fi switch must be on. Settings in the app can pick another
+connection number, or open the system network dialog.
+
+If it doesn't connect, Phone GPS link says how far it got (hotspot not found,
+hotspot refused the PSP, or no IP address) and tries again every 10 seconds,
+up to five times. CROSS tries at once; TRIANGLE opens the PSP's own network
+screen, which shows the system's error message.
 
 Position from the phone
 -----------------------
 Menu (TRIANGLE) > Phone GPS link shows both ways:
 
-  Phone browser:  open the https address shown (or scan the QR code), accept
-                  the certificate warning once, allow location, and keep the
-                  page open.
+  Phone browser:  scan the QR code (or type the https address shown),
+                  accept the certificate warning once, allow location, and
+                  keep the page open. The address ends in a pairing code
+                  (?k=...): positions without it are ignored, so other
+                  devices on the same Wi-Fi can't move your car on the map.
+                  Each PSP makes its own certificate on first use.
   Phone app:      GPS2IP (iPhone) or gpsdRelay (Android) with its NMEA server
                   on. The PSP connects to the phone at the network gateway,
                   port 11123. If the phone isn't the gateway, set its address in
@@ -91,6 +101,9 @@ Data and credits
 ----------------
 Map data (c) OpenStreetMap contributors (ODbL).
 Routes from the OSRM demo server, search from Nominatim: both are free
-services with fair-use limits. Font: Roboto Condensed (Apache License 2.0).
-Based on 3DS Maps by Oldhimaster1 (MIT). Licences: LICENSE and
-THIRD_PARTY_LICENSES.md in the source repository.
+services with fair-use limits. Maps, search and speed camera downloads use
+HTTPS with certificate checks. Routes use plain HTTP, because the OSRM server
+only accepts TLS 1.3, which the PSP can't do; the route's start and end are
+visible to the network on the way. Font: Roboto Condensed (Apache License 2.0).
+Based on 3DS Maps by Oldhimaster1 (MIT). Licences: LICENSE.txt and
+THIRD_PARTY_LICENSES.txt in this package.

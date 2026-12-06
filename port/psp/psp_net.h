@@ -33,6 +33,10 @@ const char *psp_net_status_text(void);
 const char *psp_net_ip(void);
 /* Wi-Fi switch on the side of the PSP (the PSP Go has one too). */
 bool psp_net_switch_on(void);
+#ifdef EMU_TEST
+/* Test scripts only: drop the link the way a failing hotspot does. */
+void psp_net_test_drop(void);
+#endif
 
 /* A frame drawer the dialogs use for their background. */
 typedef void (*PspDrawBg)(void);
